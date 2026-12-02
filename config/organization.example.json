@@ -1,0 +1,49 @@
+{
+  "organizationName": "Mi Institucion Educativa",
+  "ad": {
+    "server": "10.0.0.10",
+    "dcHostName": "DC01",
+    "domainDns": "corp.local",
+    "domainDn": "DC=corp,DC=local",
+    "serversOu": "OU=Servidores,DC=corp,DC=local",
+    "managedRootOuName": "Equipos_Gestionados",
+    "pilotOu": "OU=Piloto_TI,OU=Equipos_Gestionados,DC=corp,DC=local",
+    "targetOUs": [
+      "OU=Piloto_TI,OU=Equipos_Gestionados,DC=corp,DC=local",
+      "OU=Salas_Informatica,OU=Equipos_Gestionados,DC=corp,DC=local",
+      "OU=Docentes,OU=Equipos_Gestionados,DC=corp,DC=local",
+      "OU=Administrativos,OU=Equipos_Gestionados,DC=corp,DC=local"
+    ],
+    "inactiveOu": "OU=Inactivos_Por_Depurar,OU=Equipos_Gestionados,DC=corp,DC=local",
+    "credentialPath": "%USERPROFILE%\\.sentinel-secrets\\ad_cred.xml",
+    "pilotComputers": [
+      "PC-PILOTO-01",
+      "PC-PILOTO-02"
+    ],
+    "inactiveDaysThreshold": 90,
+    "ouClassificationRules": {
+      "docentesRegex": "^(DOC|DOCENTE)",
+      "salasRegex": "^(LAB|SALA|AULA)",
+      "sinEstandarRegex": "^(DESKTOP-|LAPTOP-)"
+    }
+  },
+  "deploy": {
+    "shareName": "SentinelDeploy$",
+    "serverBaseDir": "C:\\SentinelDeploy",
+    "adminSubnets": [
+      "10.0.0.10",
+      "10.0.1.0/24"
+    ],
+    "gpoInfraName": "SentinelAD - 01 Infraestructura WinRM y Agente",
+    "gpoPoliciesName": "SentinelAD - 02 Politicas Colegio (Updates y Navegadores)"
+  },
+  "inventory": {
+    "webUrl": "https://tu-web-inventario.example.com/",
+    "installerName": "INV_Setup.exe",
+    "installedExePath": "C:\\Program Files (x86)\\GestionINV2\\INV.exe"
+  },
+  "dashboard": {
+    "host": "127.0.0.1",
+    "port": 8765
+  }
+}

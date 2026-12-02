@@ -1,0 +1,26 @@
+# Configuración local específica de cada institución y secretos (nunca versionar)
+config/organization.json
+.env
+.env.*
+!.env.example
+.sentinel-secrets/
+*.xml
+*.pfx
+*.key
+
+# Reportes, logs y salidas generadas
+reports/*.csv
+reports/*.md
+reports/*.pdf
+!reports/.gitkeep
+logs/
+*.log
+
+# Caché de Python y entornos virtuales
+__pycache__/
+*.pyc
+.venv/
+
+# Archivos de sistema
+Thumbs.db
+.DS_Store

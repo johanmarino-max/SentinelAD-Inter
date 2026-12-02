@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelAD — Panel de Control y Mantenimiento</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      display: grid; place-items: center; font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .brand small { color: var(--muted); font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    button:hover { border-color: var(--primary); }
+    button.primary { background: var(--primary); border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: #065f46; border-color: var(--success); }
+    button.pdf-btn { background: linear-gradient(135deg, #7c3aed, #2563eb); border-color: #8b5cf6; color: #ffffff; }
+    button.pdf-btn:hover { filter: brightness(1.1); }
+    button.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    main { max-width: 1460px; margin: 0 auto; padding: 20px 24px 48px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .val { font-size: 28px; font-weight: 800; margin-top: 6px; }
+    .kpi .sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .ou-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .ou-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .ou-card h3 { margin: 0 0 8px; font-size: 14px; display: flex; justify-content: space-between; }
+    .bar-bg { height: 8px; background: #0f172a; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--success)); transition: width .3s; }
+    .ou-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    input[type="search"] { min-width: 240px; flex: 1; }
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: auto;
+      max-height: 62vh;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #1e293b; white-space: nowrap; }
+    th { background: #0f172a; position: sticky; top: 0; z-index: 5; font-size: 12px; color: var(--muted); text-transform: uppercase; }
+    tr:hover { background: rgba(59, 130, 246, .08); }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .b-ok { background: rgba(16,185,129,.18); color: #34d399; }
+    .b-warn { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .b-err { background: rgba(239,68,68,.18); color: #f87171; }
+    .b-info { background: rgba(59,130,246,.18); color: #60a5fa; }
+    .b-muted { background: rgba(148,163,184,.15); color: #cbd5e1; }
+    #consoleBox {
+      margin-top: 18px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      max-height: 220px;
+      overflow: auto;
+      white-space: pre-wrap;
+      color: #a7f3d0;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">S</div>
+      <div>
+        <h1>SentinelAD — Panel de Control y Mantenimiento</h1>
+        <small id="lastUpdated">Cargando configuración de dominio...</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="btnSync" class="primary" onclick="syncReports()">↻ Sincronizar Logs AD</button>
+      <button id="btnPush" class="success" onclick="pushOnline()">⚡ Activar Encendidos Hoy</button>
+      <button id="btnPdf" class="pdf-btn" onclick="downloadPdf()">📄 Descargar Informe PDF</button>
+      <button onclick="exportFilteredCsv()">⬇ Exportar Vista CSV</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpi-grid" id="kpiGrid"></section>
+    <section class="ou-grid" id="ouGrid"></section>
+
+    <section class="toolbar">
+      <input type="search" id="searchBox" placeholder="Buscar equipo, IP, serial o motivo..." oninput="renderTable()" />
+      <select id="filterOU" onchange="renderTable()"><option value="">Todas las OUs</option></select>
+      <select id="filterMaint" onchange="renderTable()">
+        <option value="">Mantenimiento: Todos</option>
+        <option value="Completado">Completado</option>
+        <option value="Pendiente">Pendiente</option>
+        <option value="Protegido">Servidor Protegido</option>
+      </select>
+      <select id="filterCpu" onchange="renderTable()">
+        <option value="">Procesadores: Todos</option>
+        <option value="Sin límite">Sin límite</option>
+        <option value="Límite eliminado">Límite eliminado</option>
+        <option value="Pendiente">Pendiente</option>
+      </select>
+      <select id="filterInv" onchange="renderTable()">
+        <option value="">INV_Setup: Todos</option>
+        <option value="LISTOS">Instalado / Apto</option>
+        <option value="NO_APTO">No Apto</option>
+        <option value="Pendiente">Pendiente</option>
+      </select>
+      <select id="filterOnline" onchange="renderTable()">
+        <option value="">Red: Todos</option>
+        <option value="ONLINE">En línea ahora</option>
+        <option value="WINRM">WinRM 5985 listo</option>
+      </select>
+      <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;">
+        <input type="checkbox" id="hideInactive" checked onchange="renderTable()" /> Ocultar Inactivos (&gt;90d)
+      </label>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Equipo</th>
+            <th>OU</th>
+            <th>SO</th>
+            <th>IP</th>
+            <th>Red / WinRM</th>
+            <th>Mantenimiento</th>
+            <th>Procesadores</th>
+            <th>Hardware / Disco</th>
+            <th>Espacio (Antes → Después)</th>
+            <th>INV_Setup</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <pre id="consoleBox"></pre>
+  </main>
+
+  <script>
+    let STATE = { meta: {}, kpis: {}, ous: [], equipos: [] };
+    let FILTERED = [];
+
+    function logConsole(msg) {
+      const box = document.getElementById('consoleBox');
+      box.style.display = 'block';
+      box.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n` + box.textContent;
+    }
+
+    function updateHeaderMeta() {
+      const m = STATE.meta || {};
+      const dom = m.domain || 'corp.local';
+      const srv = m.server || '10.0.0.10';
+      const upd = (STATE.kpis && STATE.kpis.actualizado) ? STATE.kpis.actualizado : '-';
+      document.getElementById('lastUpdated').textContent =
+        `${m.org_name ? m.org_name + ' • ' : ''}Dominio ${dom} (${srv}) • Actualizado: ${upd}`;
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/state');
+      STATE = await res.json();
+      renderKPIs();
+      renderOUs();
+      populateOUFilter();
+      renderTable();
+      updateHeaderMeta();
+    }
+
+    function renderKPIs() {
+      const k = STATE.kpis;
+      const cpuSinLim = k.cpu_sin_limite ?? 0;
+      const cpuElim = k.cpu_limite_eliminado ?? 0;
+      const cpuPend = k.cpu_pendientes ?? 0;
+      const cpuRein = k.cpu_reinicio_requerido ?? 0;
+      const cpuSub = `Sin límite: ${cpuSinLim} • Límite eliminado: ${cpuElim} • Pendiente: ${cpuPend}` + (cpuRein > 0 ? ` (${cpuRein} reinicio)` : '');
+      const cards = [
+        { label: 'Estaciones Activas', val: k.gestionados_activos ?? 0, sub: `${k.total_ad ?? 0} totales en AD (${k.inactivos_90d ?? 0} inactivos)` },
+        { label: 'En Línea / WinRM', val: `${k.en_linea_ahora ?? 0} / ${k.winrm_listos ?? 0}`, sub: 'Equipos con acceso remoto activo' },
+        { label: 'Mantenimiento Completado', val: k.mantenidos ?? 0, sub: `De ${k.gestionados_activos ?? 0} estaciones objetivo` },
+        { label: 'Procesadores (BCD)', val: `${cpuSinLim + cpuElim} / ${k.gestionados_activos ?? 0}`, sub: cpuSub },
+        { label: 'Espacio Liberado Total', val: `${k.gb_liberados ?? 0} GB`, sub: 'Recuperado en estaciones cliente' },
+        { label: 'INV_Setup Listos', val: k.inv_listos ?? 0, sub: 'Aptos e instalados (/ALLUSERS)' },
+        { label: 'Servidores Blindados', val: k.servidores_protegidos ?? 0, sub: 'Excluidos de scripts y GPO cliente' }
+      ];
+      document.getElementById('kpiGrid').innerHTML = cards.map(c => `
+        <div class="kpi">
+          <div class="label">${c.label}</div>
+          <div class="val">${c.val}</div>
+          <div class="sub">${c.sub}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderOUs() {
+      const grid = document.getElementById('ouGrid');
+      grid.innerHTML = STATE.ous.sort((a,b) => b.total - a.total).map(o => {
+        const pct = o.total > 0 ? Math.round((o.mantenidos / o.total) * 100) : 0;
+        return `
+          <div class="ou-card">
+            <h3><span>${o.ou}</span><span>${o.mantenidos}/${o.total} (${pct}%)</span></h3>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <div class="ou-meta">
+              <span>En línea: ${o.online}</span>
+              <span>CPU OK: ${o.cpu_ok ?? 0}</span>
+              <span>INV OK: ${o.inv_ok}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateOUFilter() {
+      const sel = document.getElementById('filterOU');
+      const cur = sel.value;
+      const ous = [...new Set(STATE.equipos.map(e => e.ou))].sort();
+      sel.innerHTML = '<option value="">Todas las OUs</option>' + ous.map(o => `<option value="${o}">${o}</option>`).join('');
+      sel.value = cur;
+    }
+
+    function renderTable() {
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const fOU = document.getElementById('filterOU').value;
+      const fMaint = document.getElementById('filterMaint').value;
+      const fCpu = document.getElementById('filterCpu').value;
+      const fInv = document.getElementById('filterInv').value;
+      const fOnline = document.getElementById('filterOnline').value;
+      const hideInactive = document.getElementById('hideInactive').checked;
+
+      FILTERED = STATE.equipos.filter(e => {
+        if (hideInactive && e.es_inactivo) return false;
+        if (fOU && e.ou !== fOU) return false;
+        if (fMaint && e.mantenimiento_estado !== fMaint) return false;
+        if (fCpu && e.cpu_estado !== fCpu) return false;
+        if (fInv === 'LISTOS' && !['Instalado_Listo','Ya_Instalado_Apto'].includes(e.inv_estado)) return false;
+        if (fInv === 'NO_APTO' && e.inv_estado !== 'No_Apto_Para_Carga') return false;
+        if (fInv === 'Pendiente' && e.inv_estado !== 'Pendiente') return false;
+        if (fOnline === 'ONLINE' && !e.en_linea) return false;
+        if (fOnline === 'WINRM' && !e.winrm) return false;
+        if (q) {
+          const hay = `${e.nombre} ${e.ip} ${e.ou} ${e.so} ${e.inv_serial} ${e.inv_motivo} ${e.cpu_estado} ${e.bcd_accion}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = FILTERED.map(e => {
+        const netBadge = e.winrm
+          ? '<span class="badge b-ok">WinRM OK</span>'
+          : (e.en_linea ? '<span class="badge b-info">En línea</span>' : '<span class="badge b-muted">Offline</span>');
+
+        const maintBadge = e.mantenimiento_estado === 'Completado'
+          ? `<span class="badge b-ok">Completado (+${e.ganancia_gb} GB)</span>`
+          : (e.mantenimiento_estado === 'Protegido'
+              ? '<span class="badge b-warn">Protegido</span>'
+              : '<span class="badge b-muted">Pendiente</span>');
+
+        let cpuCell = '<span class="badge b-muted">Pendiente</span>';
+        const logTxt = (e.cpu_logicos && e.cpu_logicos !== '-') ? ` <small style="color:var(--muted)">${e.cpu_logicos}H</small>` : '';
+        if (e.cpu_estado === 'Sin límite') {
+          cpuCell = `<span class="badge b-ok" title="BCD numproc=${e.bcd_numproc_despues}">Sin límite</span>${logTxt}`;
+        } else if (e.cpu_estado === 'Límite eliminado') {
+          const trans = (e.bcd_numproc_antes && e.bcd_numproc_antes !== '-') ? ` <small style="color:var(--muted)">(${e.bcd_numproc_antes}→${e.cpu_logicos !== '-' ? e.cpu_logicos + 'H' : 'SinLím'})</small>` : logTxt;
+          const reb = e.reinicio_requerido ? ' <span class="badge b-warn" title="Requiere reinicio para activar todos los procesadores lógicos">Reinicio</span>' : '';
+          cpuCell = `<span class="badge b-info" title="Acción: ${e.bcd_accion}">Límite eliminado</span>${trans}${reb}`;
+        } else if (e.cpu_estado === 'Protegido') {
+          cpuCell = '<span class="badge b-warn">Protegido</span>';
+        } else {
+          cpuCell = `<span class="badge b-muted">Pendiente</span>${logTxt}`;
+        }
+
+        let invBadge = `<span class="badge b-muted">${e.inv_estado}</span>`;
+        if (['Instalado_Listo','Ya_Instalado_Apto'].includes(e.inv_estado)) invBadge = `<span class="badge b-ok">${e.inv_estado}</span>`;
+        else if (e.inv_estado === 'No_Apto_Para_Carga') invBadge = `<span class="badge b-err" title="${e.inv_motivo}">No Apto</span>`;
+        else if (e.inv_estado === 'Protegido') invBadge = '<span class="badge b-warn">Protegido</span>';
+
+        const cpuMeta = (e.cpu_nucleos && e.cpu_nucleos !== '-')
+          ? ` • ${e.cpu_nucleos}C${(e.cpu_logicos && e.cpu_logicos !== '-') ? '/' + e.cpu_logicos + 'H' : ''}`
+          : ((e.cpu_logicos && e.cpu_logicos !== '-') ? ` • ${e.cpu_logicos}H` : '');
+        const hw = e.ram_gb !== '-' ? `${e.chasis} • ${e.ram_gb}GB${cpuMeta} • ${e.disco_tipo}` : '-';
+        const space = e.libre_antes_gb !== '-' ? `${e.libre_antes_gb} → <b>${e.libre_despues_gb} GB</b>` : '-';
+        const safeNameAttr = encodeURIComponent(e.nombre);
+        const pdfRowBtn = `<button class="sm" title="Descargar informe PDF de ${e.nombre}" onclick="downloadPdf(decodeURIComponent('${safeNameAttr}'), this)">PDF</button>`;
+        const actions = e.es_servidor
+          ? `<span style="color:var(--muted);font-size:12px;">Bloqueado</span> ${pdfRowBtn}`
+          : `<button class="sm" onclick="runTask('${e.nombre}','Maintenance')">Mantener</button>
+             <button class="sm" onclick="runTask('${e.nombre}','InventoryCheck')">INV</button>
+             ${pdfRowBtn}`;
+
+        return `
+          <tr>
+            <td><b>${e.nombre}</b></td>
+            <td>${e.ou}</td>
+            <td>${e.so}</td>
+            <td>${e.ip}</td>
+            <td>${netBadge}</td>
+            <td>${maintBadge}</td>
+            <td>${cpuCell}</td>
+            <td>${hw}</td>
+            <td>${space}</td>
+            <td>${invBadge} ${e.inv_serial !== '-' ? `<small style="color:var(--muted)">(${e.inv_serial})</small>` : ''}</td>
+            <td>${actions}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function syncReports() {
+      const btn = document.getElementById('btnSync');
+      btn.disabled = true; btn.textContent = 'Sincronizando...';
+      try {
+        const res = await fetch('/api/sync', { method: 'POST', body: '{}' });
+        const data = await res.json();
+        logConsole(data.log || 'Sincronización finalizada');
+        if (data.state) { STATE = data.state; renderKPIs(); renderOUs(); renderTable(); updateHeaderMeta(); }
+      } finally { btn.disabled = false; btn.textContent = '↻ Sincronizar Logs AD'; }
+    }
+
+    async function runTask(computer, task) {
+      if (!confirm(`¿Ejecutar ${task} remoto vía WinRM en ${computer}?`)) return;
+      logConsole(`Lanzando ${task} en ${computer}...`);
+      const res = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ computer, task })
+      });
+      const data = await res.json();
+      logConsole(data.log || data.stderr || 'Terminado');
+      if (data.state) { STATE = data.state; renderKPIs(); renderOUs(); renderTable(); updateHeaderMeta(); }
+    }
+
+    async function pushOnline() {
+      if (!confirm('¿Ejecutar despliegue automático sobre los equipos encendidos hoy?')) return;
+      const btn = document.getElementById('btnPush');
+      btn.disabled = true; btn.textContent = 'Desplegando...';
+      try {
+        const res = await fetch('/api/push-online', { method: 'POST', body: '{}' });
+        const data = await res.json();
+        logConsole(data.log || data.stderr || 'Push finalizado');
+        if (data.state) { STATE = data.state; renderKPIs(); renderOUs(); renderTable(); updateHeaderMeta(); }
+      } finally { btn.disabled = false; btn.textContent = '⚡ Activar Encendidos Hoy'; }
+    }
+
+    async function downloadPdf(computer = '', triggerBtn = null) {
+      const btn = triggerBtn || document.getElementById('btnPdf');
+      const prevText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = computer ? '...' : 'Generando PDF...';
+      }
+      const url = computer ? `/api/report.pdf?computer=${encodeURIComponent(computer)}` : '/api/report.pdf';
+      logConsole(computer ? `Generando informe PDF individual para ${computer}...` : 'Generando informe PDF completo de la flota...');
+      try {
+        const res = await fetch(url);
+        if (!res.ok) {
+          let errMsg = `HTTP ${res.status}`;
+          try {
+            const j = await res.json();
+            if (j.error) errMsg = j.error;
+          } catch {}
+          throw new Error(errMsg);
+        }
+        const blob = await res.blob();
+        const disp = res.headers.get('Content-Disposition') || '';
+        const m = disp.match(/filename="([^"]+)"/i);
+        const filename = m ? m[1] : (computer ? `SentinelAD_${computer}.pdf` : `SentinelAD_Informe_${new Date().toISOString().slice(0,10)}.pdf`);
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+        logConsole(`Informe PDF descargado correctamente: ${filename}`);
+      } catch (err) {
+        logConsole(`Error generando PDF: ${err.message}`);
+        alert(`No se pudo generar el informe PDF: ${err.message}`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
+    }
+
+    function exportFilteredCsv() {
+      const headers = ['Nombre','OU','SO','IP','EnLinea','WinRM','Mantenimiento','ProcesadoresEstado','CpuLogicos','BcdNumProcAntes','BcdNumProcDespues','BcdAccion','ReinicioRequerido','Chasis','RAM_GB','Disco','LibreAntesGB','LibreDespuesGB','GananciaGB','INV_Estado','SerialWMI','Motivo'];
+      const rows = FILTERED.map(e => [
+        e.nombre, e.ou, e.so, e.ip, e.en_linea, e.winrm, e.mantenimiento_estado,
+        e.cpu_estado, e.cpu_logicos, e.bcd_numproc_antes, e.bcd_numproc_despues, e.bcd_accion, e.reinicio_requerido,
+        e.chasis, e.ram_gb, e.disco_tipo, e.libre_antes_gb, e.libre_despues_gb, e.ganancia_gb,
+        e.inv_estado, e.inv_serial, `"${(e.inv_motivo || '').replace(/"/g,'""')}"`
+      ].join(','));
+      const blob = new Blob(['\uFEFF' + headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `sentinelad_reporte_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
